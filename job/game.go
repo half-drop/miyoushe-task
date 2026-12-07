@@ -2,6 +2,7 @@ package job
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -155,6 +156,9 @@ sign:
 		verification, err = DM(signGameData.Gt, signGameData.Challenge)
 		if err != nil {
 			slog.Error("dm error: %v", err)
+			if errors.Is(err, ErrDMNotConfigured) {
+				return record, err
+			}
 			if record.Verify >= VerifyRetry {
 				return
 			}
