@@ -1,6 +1,7 @@
 package job
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/starudream/go-lib/core/v2/slog"
@@ -10,6 +11,8 @@ import (
 	"github.com/starudream/miyoushe-task/api/ocr"
 	"github.com/starudream/miyoushe-task/config"
 )
+
+var ErrDMNotConfigured = errors.New("dm is not configured; set ttocr.key or rrocr.key to enable automatic GeeTest solving")
 
 func Verify(account config.Account) (verification *common.Verification, _ error) {
 	res, err := miyoushe.CreateVerification(account)
@@ -31,25 +34,25 @@ func Verify(account config.Account) (verification *common.Verification, _ error)
 }
 
 func DM(gt, challenge string) (*common.Verification, error) {
-	validate, err := dm(gt, challenge)
+	verification, err := dm(gt, challenge, config.C())
 	if err != nil {
 		return nil, fmt.Errorf("dm error: %w", err)
 	}
-	if validate == nil {
-		return nil, fmt.Errorf("dm is not configured")
+	if verification == nil {
+		return nil, ErrDMNotConfigured
 	}
 	slog.Info("verification code has been sent to dm and verify success")
-	return validate, nil
+	return verification, nil
 }
 
-func dm(gt, challenge string) (*common.Verification, error) {
-	if key := config.TT().Key; key != "" {
+func dm(gt, challenge string, cfg config.Config) (*common.Verification, error) {
+	if tt := cfg.TT(); tt.Key != "" {
 		slog.Info("attempt to dm using ttocr, please wait a moment")
-		return ocr.TT(key, gt, challenge, common.RefererAct)
+		return ocr.TT(tt.Key, gt, challenge, common.RefererAct)
 	}
-	if key := config.C().RROCRKey; key != "" {
+	if key := cfg.RROCRKey; key != "" {
 		slog.Info("attempt to dm using rrocr, please wait a moment")
 		return ocr.RR(key, gt, challenge, common.RefererAct)
 	}
-	return nil, nil
+	return nil, ErrDMNotConfigured
 }
