@@ -10,7 +10,7 @@
 
 以下参数无需手动增加，可通过下方 [Account](#account) 初始化并扫码登录自动获取
 
-~~~yaml
+```yaml
 accounts:
   - phone: "手机号码，仅用作唯一标识，暂无实际作用"
     device:
@@ -39,7 +39,8 @@ ttocr:
     interval: 3s
     timeout: 90s
     item_id: 388
-~~~
+```
+
 
 **账号凭据说明：** 游戏签到刷新 CookieToken 使用米哈游通行证 V2 换票接口。账号需要 `v2_` 开头的 `stoken` 和 `mid`；如果缺少其中任一项，请重新登录更新账号凭据。旧版 `getCookieAccountInfoBySToken` 接口已停用。
 
@@ -47,7 +48,7 @@ ttocr:
 
 ## Usage
 
-~~~
+```
 > miyoushe-task -h
 Usage:
   miyoushe-task [command]
@@ -61,69 +62,71 @@ Available Commands:
 
 Flags:
   -c, --config string   path to config file
-  -h, --help            help for this command
-  -v, --version         version for this command
-~~~
+  -h, --help            help for miyoushe-task
+  -v, --version         version for miyoushe-task
+
+Use "miyoushe-task [command] --help" for more information about a command.
+```
 
 ### Account
 
-~~~shell
+```shell
 # list accounts
 miyoushe-task account list
 # init account device information
 miyoushe-task account init <account phone>
 # login account by send phone code to get token
 miyoushe-task account login <account phone>
-~~~
+```
 
-如果登录时出现验证码，下载项目中 [geetest.html](./geetest.html) 文件，本地打开文件后输入 `gt` 和 `challenge`，复制极验结果。
+如果登录时出现验证码， 下载项目中 [geetest.html](./geetest.html) 文件，本地打开文件后输入 `gt` 和 `challenge`，复制极验结果。
 
-~~~text
+```text
 aigis gt: abc, challenge: xyz
 please enter GeeTest json string: {"geetest_challenge":"123","geetest_validate":"456","geetest_seccode":"789|jordan"}
-~~~
+```
 
 ![geetest](./docs/geetest1.png)
 
 ### SignForum `米游社每日任务`
 
-~~~shell
+```shell
 miyoushe-task sign forum <account phone>
-~~~
+```
 
 ### SignGame `米游社游戏签到`
 
-~~~shell
+```shell
 miyoushe-task sign game <account phone>
-~~~
+```
 
 ### Cron
 
-~~~shell
+```shell
 miyoushe-task cron
-~~~
+```
 
 ### Service
 
-~~~shell
+```shell
 # register as system service
 miyoushe-task service --user --config miyoushe-task.yaml install
 miyoushe-task service start
 miyoushe-task service status
-~~~
+```
 
 ## Docker
 
-~~~shell
+```shell
 mkdir miyoushe && touch miyoushe/app.yaml
 docker run -it --rm -v $(pwd)/miyoushe:/miyoushe -e DEBUG=true starudream/miyoushe-task /miyoushe-task -c /miyoushe/app.yaml account init <account phone>
 docker run -it --rm -v $(pwd)/miyoushe:/miyoushe -e DEBUG=true starudream/miyoushe-task /miyoushe-task -c /miyoushe/app.yaml account login <account phone>
 docker run -it --rm -v $(pwd)/miyoushe:/miyoushe -e DEBUG=true starudream/miyoushe-task /miyoushe-task -c /miyoushe/app.yaml sign game <account phone>
-~~~
+```
 
 ## Docker Compose
 
-~~~yaml
+```yaml
 version: "3"
 services:
   miyoushe:
@@ -141,7 +144,7 @@ services:
       app.log.file.filename: "/miyoushe/app.log"
       app.cron.spec: "5 4 8 * * *"
       app.rrocr.key: "foo"
-~~~
+```
 
 ## Thanks
 
