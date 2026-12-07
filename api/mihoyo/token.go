@@ -1,6 +1,7 @@
 package mihoyo
 
 import (
+	"bytes"
 	"crypto/md5"
 	cryptorand "crypto/rand"
 	"encoding/hex"
@@ -31,6 +32,45 @@ type TokenInfo struct {
 type UserInfo struct {
 	Aid string `json:"aid"`
 	Mid string `json:"mid"`
+}
+
+// UnmarshalJSON accepts the Passport API's aid/mid fields as either strings or numbers.
+func (u *UserInfo) UnmarshalJSON(data []byte) error {
+	var fields struct {
+		Aid json.RawMessage `json:"aid"`
+		Mid json.RawMessage `json:"mid"`
+	}
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+	var err error
+	u.Aid, err = decodeStringOrNumber(fields.Aid)
+	if err != nil {
+		return fmt.Errorf("decode user_info.aid: %w", err)
+	}
+	u.Mid, err = decodeStringOrNumber(fields.Mid)
+	if err != nil {
+		return fmt.Errorf("decode user_info.mid: %w", err)
+	}
+	return nil
+}
+
+func decodeStringOrNumber(raw json.RawMessage) (string, error) {
+	value := bytes.TrimSpace(raw)
+	if len(value) == 0 || bytes.Equal(value, []byte("null")) {
+		return "", nil
+	}
+	if value[0] == '"' {
+		var result string
+		if err := json.Unmarshal(value, &result); err != nil {
+			return "", err
+		}
+		return result, nil
+	}
+	if value[0] >= '0' && value[0] <= '9' {
+		return string(value), nil
+	}
+	return "", fmt.Errorf("expected string or number, got %s", value)
 }
 
 // GetSTokenByGToken get stoken v2 by game token
