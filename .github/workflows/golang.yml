@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    name: Build
+    name: Build and test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
+      - name: Unit tests
+        run: go test ./... -run 'Test(PassportExchangeBody|PassportDS|CTokenCookies|DMConfiguration)$'
       - uses: goreleaser/goreleaser-action@v6
         with:
           args: build --clean --snapshot
