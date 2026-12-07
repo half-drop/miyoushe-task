@@ -1,6 +1,7 @@
 package job
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/starudream/go-lib/core/v2/slog"
@@ -10,6 +11,8 @@ import (
 	"github.com/starudream/miyoushe-task/api/ocr"
 	"github.com/starudream/miyoushe-task/config"
 )
+
+var ErrDMNotConfigured = errors.New("no verification OCR provider configured; configure ttocr.key or rrocr.key")
 
 func Verify(account config.Account) (verification *common.Verification, _ error) {
 	res, err := miyoushe.CreateVerification(account)
@@ -36,7 +39,7 @@ func DM(gt, challenge string) (*common.Verification, error) {
 		return nil, fmt.Errorf("dm error: %w", err)
 	}
 	if validate == nil {
-		return nil, fmt.Errorf("dm is not configured")
+		return nil, ErrDMNotConfigured
 	}
 	slog.Info("verification code has been sent to dm and verify success")
 	return validate, nil
