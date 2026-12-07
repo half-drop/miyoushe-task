@@ -54,5 +54,5 @@ func dm(gt, challenge string) (*common.Verification, error) {
 		slog.Info("attempt to dm using rrocr, please wait a moment")
 		return ocr.RR(key, gt, challenge, common.RefererAct)
 	}
-	return nil, nil
+	return nil, ErrDMNotConfigured
 }
