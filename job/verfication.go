@@ -45,7 +45,14 @@ func DM(gt, challenge string) (*common.Verification, error) {
 	return verification, nil
 }
 
+func dmConfigured(cfg config.Config) bool {
+	return cfg.TTOCR.Key != "" || cfg.RROCRKey != ""
+}
+
 func dm(gt, challenge string, cfg config.Config) (*common.Verification, error) {
+	if !dmConfigured(cfg) {
+		return nil, ErrDMNotConfigured
+	}
 	if tt := cfg.TT(); tt.Key != "" {
 		slog.Info("attempt to dm using ttocr, please wait a moment")
 		return ocr.TT(tt.Key, gt, challenge, common.RefererAct)
