@@ -20,7 +20,7 @@ jobs:
         with:
           go-version: stable
       - name: Unit tests
-        run: go test ./... -run 'Test(PassportExchangeBody|PassportDS|CTokenCookies|DMConfiguration)$'
+        run: go test ./... -run 'Test(PassportExchangeBody|PassportDS|UserInfoUnmarshalNumericIdentifiers|CTokenCookies|DMConfiguration)$'
       - uses: goreleaser/goreleaser-action@v6
         with:
           args: build --clean --snapshot
