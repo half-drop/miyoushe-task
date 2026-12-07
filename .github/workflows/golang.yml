@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
+      - name: Test
+        run: go test ./job ./config ./util
       - uses: goreleaser/goreleaser-action@v6
         with:
           args: build --clean --snapshot
