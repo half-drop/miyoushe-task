@@ -41,6 +41,18 @@ func RefreshCToken(account config.Account) (config.Account, error) {
 	if err != nil {
 		return account, fmt.Errorf("get ctoken error: %w", err)
 	}
+	if res.Uid != "" {
+		if account.Uid != "" && account.Uid != res.Uid {
+			return account, fmt.Errorf("refreshed ctoken belongs to uid %s, expected %s", res.Uid, account.Uid)
+		}
+		account.Uid = res.Uid
+	}
+	if account.Uid == "" {
+		return account, fmt.Errorf("account uid is empty after ctoken refresh")
+	}
+	if res.CookieToken == "" {
+		return account, fmt.Errorf("ctoken refresh returned an empty cookie token")
+	}
 	account.CToken = res.CookieToken
 
 	config.UpdateAccount(account.Phone, func(config.Account) config.Account { return account })

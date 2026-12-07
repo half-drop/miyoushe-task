@@ -1,6 +1,7 @@
 package job
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -119,6 +120,9 @@ sign:
 				goto sign
 			} else {
 				slog.Error("verify error: %v", err)
+				if errors.Is(err, ErrDMNotConfigured) {
+					goto post
+				}
 				if record.Verify < VerifyRetry {
 					slog.Info("retry verify, count: %d", record.Verify)
 					goto verify

@@ -2,6 +2,7 @@ package job
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -115,7 +116,7 @@ func SignGameRole(role *miyoushe.GameRole, account config.Account) (record SignG
 
 	actId := home.GetSignActId()
 	if actId == "" {
-		err = fmt.Errorf("get sign act id error: %w", err)
+		err = fmt.Errorf("get sign act id error")
 		return
 	}
 
@@ -155,7 +156,7 @@ sign:
 		verification, err = DM(signGameData.Gt, signGameData.Challenge)
 		if err != nil {
 			slog.Error("dm error: %v", err)
-			if record.Verify >= VerifyRetry {
+			if errors.Is(err, ErrDMNotConfigured) || record.Verify >= VerifyRetry {
 				return
 			}
 			slog.Info("retry sign, count: %d", record.Verify)
