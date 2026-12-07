@@ -1,6 +1,9 @@
 package mihoyo
 
-import "testing"
+import (
+	"encoding/json"
+	"testing"
+)
 
 func TestPassportExchangeBody(t *testing.T) {
 	body, err := buildPassportExchangeBody("v2_test", "12345", passportCookieTokenType)
@@ -19,5 +22,15 @@ func TestPassportDS(t *testing.T) {
 	want := "1700000000,abc123,8e2ff53160f53098857a2a1aefd39372"
 	if got != want {
 		t.Fatalf("unexpected passport DS:\n got: %s\nwant: %s", got, want)
+	}
+}
+
+func TestUserInfoUnmarshalNumericIdentifiers(t *testing.T) {
+	var user UserInfo
+	if err := json.Unmarshal([]byte(`{"aid":12345,"mid":67890}`), &user); err != nil {
+		t.Fatalf("unmarshal numeric user identifiers: %v", err)
+	}
+	if user.Aid != "12345" || user.Mid != "67890" {
+		t.Fatalf("unexpected user info: %+v", user)
 	}
 }
