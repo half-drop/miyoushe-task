@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -103,21 +104,21 @@ func passportExchangeHeaders(account config.Account, body []byte) (map[string]st
 
 	deviceHeaders := account.Device.Headers()
 	return map[string]string{
-		"Accept":                 "application/json",
-		"Content-Type":            "application/json",
-		"User-Agent":              passportUserAgent,
-		"DS":                      passportDS(body, time.Now().Unix(), hex.EncodeToString(nonceBytes)),
-		"x-rpc-app_id":            common.AppIdMiyoushe,
-		"x-rpc-app_version":       passportAppVersion,
-		"x-rpc-client_type":       passportClientType,
-		"x-rpc-game_biz":          passportGameBiz,
-		"x-rpc-sys_version":       passportSystemVersion,
-		"x-rpc-sdk_version":       passportSDKVersion,
-		"x-rpc-account_version":   passportSDKVersion,
-		"x-rpc-lifecycle_id":      lifecycleID.String(),
-		"x-rpc-device_id":         deviceHeaders["x-rpc-device_id"],
-		"x-rpc-device_name":       deviceHeaders["x-rpc-device_name"],
-		"x-rpc-device_model":      deviceHeaders["x-rpc-device_model"],
+		"Accept":               "application/json",
+		"Content-Type":         "application/json",
+		"User-Agent":           passportUserAgent,
+		"DS":                   passportDS(body, time.Now().Unix(), hex.EncodeToString(nonceBytes)),
+		"x-rpc-app_id":         common.AppIdMiyoushe,
+		"x-rpc-app_version":    passportAppVersion,
+		"x-rpc-client_type":    passportClientType,
+		"x-rpc-game_biz":       passportGameBiz,
+		"x-rpc-sys_version":    passportSystemVersion,
+		"x-rpc-sdk_version":    passportSDKVersion,
+		"x-rpc-account_version": passportSDKVersion,
+		"x-rpc-lifecycle_id":   lifecycleID.String(),
+		"x-rpc-device_id":      deviceHeaders["x-rpc-device_id"],
+		"x-rpc-device_name":    deviceHeaders["x-rpc-device_name"],
+		"x-rpc-device_model":   deviceHeaders["x-rpc-device_model"],
 	}, nil
 }
 
